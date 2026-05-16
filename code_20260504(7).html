@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CX聊天</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { background: #f5f5f5; overflow: hidden; }
+.wrap { width: 100vw; height: 100vh; position: relative; }
+
+/* 启动页 */
+.splash {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: url('https://picsum.photos/720/1280') center/cover no-repeat;
+  z-index: 9999;
+}
+.splash.hide { display: none; }
+
+/* 登录/注册/找回 */
+.login-page, .register-page, .forgot-page {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; z-index: 999;
+}
+.hide { display: none !important; }
+.login-box { width: 88%; max-width: 340px; }
+.title { font-size: 26px; text-align: center; margin-bottom: 35px; color: #007aff; }
+.input-item {
+  width: 100%; height: 48px; padding: 0 15px; border: 1px solid #ddd; border-radius: 6px;
+  margin-bottom: 16px; font-size: 15px;
+}
+.btn {
+  width: 100%; height: 46px; background: #007aff; color: #fff; border: none; border-radius: 6px;
+  font-size: 16px; cursor: pointer;
+}
+.tips-text { text-align: center; margin-top: 12px; font-size: 14px; color: #666; }
+.tips-text span { color: #007aff; cursor: pointer; }
+.kf-link { text-align: center; margin-top: 18px; font-size: 14px; }
+.kf-link a { color: #007aff; text-decoration: none; }
+
+/* 主界面 */
+.main-app {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column; z-index: 100;
+}
+.top-header {
+  width: 100%; height: 46px; background: #007aff; color: #fff;
+  display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px;
+}
+.back-btn { position: absolute; left: 12px; font-size: 16px; color: #fff; cursor: pointer; }
+.publish-btn { position: absolute; right: 12px; font-size: 16px; color: #fff; cursor: pointer; }
+.search-bar { width: 100%; height: 40px; background: #f5f5f5; padding: 6px 12px; }
+.search-input {
+  width: 100%; height: 100%; background: #fff; border-radius: 5px; border: none;
+  padding-left: 10px; outline: none;
+}
+.main-content { flex: 1; position: relative; overflow: hidden; }
+.page { width: 100%; height: 100%; position: absolute; background: #fff; display: none; }
+.page.active { display: block; }
+.list-item {
+  width: 100%; height: 62px; display: flex; align-items: center;
+  padding: 0 12px; border-bottom: 1px solid #f1f1f1;
+}
+.avatar { width: 46px; height: 46px; border-radius: 5px; background: #eee; margin-right: 12px; cursor: pointer; }
+.item-name { font-size: 15px; }
+.item-desc {font-size:12px;color:#999;margin-top:3px;}
+.right-arr { margin-left: auto; color: #ccc; }
+
+/* 朋友圈页面 */
+.friend-circle { width: 100%; height: 100%; overflow-y: auto; background: #f5f5f5; }
+/* 朋友圈头部：背景+头像 */
+.circle-header {
+  width: 100%; height: 220px; position: relative;
+  background: url('https://picsum.photos/720/300') center/cover no-repeat;
+}
+.circle-my-avatar {
+  position: absolute; right: 15px; bottom: -40px; width: 80px; height: 80px;
+  border-radius: 50%; background: #fff; border: 3px solid #fff;
+  overflow: hidden; cursor: pointer;
+}
+.circle-my-avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* 朋友圈动态列表 */
+.circle-list { padding: 50px 10px 10px; }
+.circle-item {
+  background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px;
+  position: relative;
+}
+.circle-item-head { display: flex; align-items: center; margin-bottom: 8px; }
+.circle-item-avatar { width: 40px; height: 40px; border-radius: 50%; background: #eee; margin-right: 10px; }
+.circle-item-name { font-size: 15px; font-weight: 500; }
+.circle-item-time { font-size: 12px; color: #999; margin-left: auto; }
+.circle-item-content { font-size: 14px; color: #333; margin-bottom: 8px; }
+.circle-item-img { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.circle-item-img img { width: 80px; height: 80px; border-radius: 4px; object-fit: cover; }
+.circle-item-delete {
+  position: absolute; right: 12px; bottom: 12px; font-size: 12px; color: #f44336;
+  cursor: pointer; display: none;
+}
+
+/* 朋友圈发布页 */
+.publish-page { width: 100%; height: 100%; background: #fff; display: flex; flex-direction: column; }
+.publish-text {
+  width: 100%; flex: 1; border: none; outline: none; padding: 15px; font-size: 16px;
+  resize: none;
+}
+.publish-img-bar { width: 100%; padding: 10px; background: #f8f8f8; display: flex; flex-wrap: wrap; gap: 8px; }
+.publish-img-item { width: 70px; height: 70px; border-radius: 4px; overflow: hidden; position: relative; }
+.publish-img-item img { width: 100%; height: 100%; object-fit: cover; }
+.publish-img-del {
+  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; background: rgba(0,0,0,0.5);
+  color: #fff; border-radius: 50%; font-size: 12px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.publish-add-img {
+  width: 70px; height: 70px; border-radius: 4px; background: #eee;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; color: #999; cursor: pointer;
+}
+
+/* 聊天页 */
+.chat-page { width: 100%; height: 100%; display: flex; flex-direction: column; }
+.chat-body { flex: 1; background: #ececec; padding: 10px; overflow-y: auto; }
+.msg-left, .msg-right { display: flex; margin-bottom: 10px; }
+.msg-right { justify-content: flex-end; }
+.bubble-left { background: #fff; padding: 8px 12px; border-radius: 6px; max-width: 70%; }
+.bubble-right { background: #95ec69; padding: 8px 12px; border-radius: 6px; max-width: 70%; }
+.chat-footer {
+  width: 100%; height: 50px; background: #f8f8f8;
+  display: flex; align-items: center; padding: 0 8px; border-top: 1px solid #eee;
+  position: absolute; bottom: 0; left: 0;
+}
+.plus-btn {
+  width: 36px; height: 36px; border-radius: 50%; background: #ddd; border: none; font-size: 20px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; margin-right: 6px;
+}
+.voice-btn{
+  width:70px;height:36px;border-radius:6px;background:#ddd;border:none;font-size:14px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:6px;
+  user-select:none;
+}
+.voice-btn.recording{ background:#f44336; color:#fff; }
+.chat-input {
+  flex: 1; height: 36px; border-radius: 4px; border: 1px solid #ddd;
+  padding: 0 10px; margin: 0 6px; outline: none;
+}
+.send-btn { padding: 6px 12px; background: #007aff; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+.plus-menu {
+  position: absolute; bottom: 50px; left: 10px; background: #fff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  display: none; grid-template-columns: repeat(4, 1fr); padding: 10px; gap: 10px;
+}
+.plus-menu.show { display: grid; }
+.plus-item {
+  width: 60px; height: 60px; background: #f5f5f5; border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; cursor: pointer;
+}
+.plus-item-icon { font-size: 24px; margin-bottom: 4px; }
+
+/* 个人资料、设置、底部导航 */
+.info-box{text-align:center;padding:30px 15px;}
+.info-avatar{width:80px;height:80px;border-radius:50%;background:#eee;margin:0 auto 15px;cursor:pointer;}
+.info-text{font-size:16px;margin:8px 0;color:#333;}
+.logout {
+  width: 88%; margin: 40px auto 0; height: 44px; background: #f44336; color: #fff; border: none; border-radius: 6px;
+  font-size: 15px; cursor: pointer;
+}
+.tab-bar {
+  width: 100%; height: 50px; background: #f8f8f8; border-top: 1px solid #e5e5e5; display: flex;
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #777; cursor: pointer;
+}
+.tab-item.active { color: #007aff; }
+.tab-icon { font-size: 18px; }
+.tab-word { font-size: 12px; margin-top: 3px; }
+
+/* 头像弹窗、录音提示 */
+.avatar-popup{
+  position:fixed;bottom:0;left:0;width:100%;background:#fff;border-radius:12px 12px 0 0;box-shadow:0 -2px 10px rgba(0,0,0,0.2);
+  z-index:9998;display:none;
+}
+.avatar-popup.show{display:block;}
+.avatar-popup-item{
+  width:100%;height:50px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #eee;font-size:16px;color:#007aff;cursor:pointer;
+}
+.avatar-popup-cancel{
+  width:100%;height:50px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#666;cursor:pointer;margin-top:8px;
+}
+.voice-toast{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.7);color:#fff;padding:20px 40px;border-radius:8px;
+  font-size:16px;z-index:9999;display:none;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="splash" id="splash"></div>
+
+  <!-- 登录页 -->
+  <div class="login-page" id="loginPage">
+    <div class="login-box">
+      <div class="title">CX聊天</div>
+      <input class="input-item" id="luser" placeholder="账号">
+      <input class="input-item" id="lpwd" type="password" placeholder="密码">
+      <button class="btn" onclick="login()">登录</button>
+      <div class="tips-text">没有账号 <span onclick="regShow()">注册</span></div>
+      <div class="tips-text"><span onclick="findShow()">忘记密码</span></div>
+      <div class="kf-link">
+        <a href="mqqapi://card/show_pslcard?src_type=1&uin=837500973&card_type=group&source=external" target="_blank">在线客服</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="register-page hide" id="regPage">
+    <div class="login-box">
+      <div class="title">账号注册</div>
+      <input class="input-item" id="ruser" placeholder="设置账号">
+      <input class="input-item" id="rpwd" type="password" placeholder="设置密码">
+      <input class="input-item" id="remail" placeholder="绑定邮箱">
+      <button class="btn" onclick="register()">注册</button>
+      <div class="tips-text"><span onclick="loginShow()">返回登录</span></div>
+    </div>
+  </div>
+
+  <div class="forgot-page hide" id="findPage">
+    <div class="login-box">
+      <div class="title">找回密码</div>
+      <input class="input-item" id="fuser" placeholder="账号">
+      <input class="input-item" id="femail" placeholder="绑定邮箱">
+      <input class="input-item" id="fpwd" type="password" placeholder="新密码">
+      <button class="btn" onclick="resetPwd()">重置</button>
+      <div class="tips-text"><span onclick="loginShow()">返回登录</span></div>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div class="main-app hide" id="mainApp">
+    <div class="top-header" id="head">CX聊天</div>
+    <div class="search-bar" id="searchBox">
+      <input class="search-input" placeholder="搜索">
+    </div>
+    <div class="main-content">
+      <div class="page active" id="page0">
+        <div class="list-item" onclick="openChat()">
+          <div class="avatar" id="chatAvatar"></div>
+          <div class="item-name">文件传输助手</div>
+        </div>
+      </div>
+
+      <div class="page" id="page1">
+        <div class="list-item"><div class="avatar"></div><div class="item-name">新的朋友</div><div class="right-arr">></div></div>
+        <div class="list-item"><div class="avatar"></div><div class="item-name">群聊</div><div class="right-arr">></div></div>
+      </div>
+
+      <div class="page" id="page2">
+        <div class="list-item" onclick="openCircle()">
+          <div class="avatar"></div><div class="item-name">朋友圈</div><div class="right-arr">></div>
+        </div>
+      </div>
+
+      <div class="page" id="page3">
+        <div class="list-item" onclick="openInfo()">
+          <div class="avatar" id="myAvatar"></div><div class="item-name">个人资料</div><div class="right-arr">></div>
+        </div>
+        <div class="list-item" onclick="openSet()">
+          <div class="avatar"></div><div class="item-name">设置</div><div class="right-arr">></div>
+        </div>
+        <div class="list-item">
+          <a href="mqqapi://card/show_pslcard?src_type=1&uin=837500973&card_type=group&source=external" style="display:flex;width:100%;text-decoration:none;color:#000;">
+            <div class="avatar"></div><div class="item-name">CX客服群</div><div class="right-arr">></div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 朋友圈页面 -->
+      <div class="page" id="circlePage">
+        <div class="top-header">
+          <span class="back-btn" onclick="backFind()">←</span>朋友圈
+          <span class="publish-btn" onclick="openPublish()">发表</span>
+        </div>
+        <div class="friend-circle">
+          <div class="circle-header">
+            <div class="circle-my-avatar" id="circleMyAvatar">
+              <img src="https://picsum.photos/200/200" alt="">
+            </div>
+          </div>
+          <div class="circle-list" id="circleList"></div>
+        </div>
+      </div>
+
+      <!-- 朋友圈发布页 -->
+      <div class="page" id="publishPage">
+        <div class="top-header">
+          <span class="back-btn" onclick="backCircle()">←</span>发表动态
+          <span class="publish-btn" onclick="publish()">发布</span>
+        </div>
+        <textarea class="publish-text" id="publishText" placeholder="这一刻的想法..."></textarea>
+        <div class="publish-img-bar" id="publishImgBar">
+          <div class="publish-add-img" onclick="addPublishImg()">+</div>
+        </div>
+      </div>
+
+      <!-- 个人资料、设置、聊天页 -->
+      <div class="page" id="infoPage">
+        <div class="top-header"><span class="back-btn" onclick="backMeInfo()">←</span>个人资料</div>
+        <div class="info-box">
+          <div class="info-avatar" id="infoAvatar"></div>
+          <div class="info-text">登录账号：<span id="showUser"></span></div>
+          <div class="info-text">专属编号：<span id="showUid"></span></div>
+          <div class="info-text">绑定邮箱：<span id="showEmail"></span></div>
+        </div>
+      </div>
+
+      <div class="page" id="chatPage">
+        <div class="chat-page">
+          <div class="top-header"><span class="back-btn" onclick="backHome()">←</span>文件传输助手</div>
+          <div class="chat-body" id="chatBody"></div>
+          <div class="plus-menu" id="plusMenu">
+            <div class="plus-item" onclick="alert('打开相册发送图片')"><div class="plus-item-icon">🖼️</div><div>相册</div></div>
+            <div class="plus-item" onclick="alert('打开相机拍照')"><div class="plus-item-icon">📷</div><div>拍照</div></div>
+            <div class="plus-item" onclick="alert('选择文件发送')"><div class="plus-item-icon">📁</div><div>文件</div></div>
+          </div>
+          <div class="chat-footer">
+            <button class="voice-btn" id="voiceBtn">按住说话</button>
+            <button class="plus-btn" id="plusBtn">+</button>
+            <input class="chat-input" id="msgInp" placeholder="请输入消息">
+            <button class="send-btn" onclick="sendMsg()">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="setPage">
+        <div class="top-header"><span class="back-btn" onclick="backMe()">←</span>设置</div>
+        <div class="list-item"><div class="item-name">账号安全</div><div class="right-arr">></div></div>
+        <div class="list-item"><div class="item-name">消息通知</div><div class="right-arr">></div></div>
+        <div class="list-item"><div class="item-name">隐私权限</div><div class="right-arr">></div></div>
+        <div class="list-item"><div class="item-name">通用设置</div><div class="right-arr">></div></div>
+        <button class="logout" onclick="exitLogin()">退出登录账号</button>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item active" onclick="switchTab(0,'CX聊天')"><div class="tab-icon">💬</div><div class="tab-word">聊天</div></div>
+      <div class="tab-item" onclick="switchTab(1,'通讯录')"><div class="tab-icon">👥</div><div class="tab-word">通讯录</div></div>
+      <div class="tab-item" onclick="switchTab(2,'发现')"><div class="tab-icon">🔍</div><div class="tab-word">发现</div></div>
+      <div class="tab-item" onclick="switchTab(3,'我')"><div class="tab-icon">👤</div><div class="tab-word">我</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 头像弹窗、录音提示、隐藏的图片上传 -->
+<div class="avatar-popup" id="avatarPopup">
+  <div class="avatar-popup-item" onclick="changeAvatar()">更换头像</div>
+  <div class="avatar-popup-cancel" onclick="closeAvatarPopup()">取消</div>
+</div>
+<div class="voice-toast" id="voiceToast">正在录音...松开发送</div>
+<input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="handleImgUpload(event)">
+
+<script>
+// 启动页
+setTimeout(() => { document.getElementById('splash').classList.add('hide'); }, 2500);
+
+// 页面切换（登录/注册/找回）
+function loginShow() {
+  document.getElementById('loginPage').classList.remove('hide');
+  document.getElementById('regPage').classList.add('hide');
+  document.getElementById('findPage').classList.add('hide');
+}
+function regShow() {
+  document.getElementById('loginPage').classList.add('hide');
+  document.getElementById('regPage').classList.remove('hide');
+  document.getElementById('findPage').classList.add('hide');
+}
+function findShow() {
+  document.getElementById('loginPage').classList.add('hide');
+  document.getElementById('regPage').classList.add('hide');
+  document.getElementById('findPage').classList.remove('hide');
+}
+
+let userData = [];
+let nowUid = "";
+let mediaRecorder = null;
+let audioChunks = [];
+let publishImgList = []; // 朋友圈发布的图片列表
+let circleData = JSON.parse(localStorage.getItem('circleData')) || []; // 朋友圈数据
+
+window.onload = function() {
+  let savedUser = localStorage.getItem('saveUser');
+  let savedPwd = localStorage.getItem('savePwd');
+  if (savedUser) document.getElementById('luser').value = savedUser;
+  let allUser = localStorage.getItem('allUser');
+  if (allUser) userData = JSON.parse(allUser);
+
+  document.getElementById('plusBtn').addEventListener('click', function() {
+    document.getElementById('plusMenu').classList.toggle('show');
+  });
+
+  // 绑定头像点击
+  document.getElementById('myAvatar').addEventListener('click', openAvatarPopup);
+  document.getElementById('infoAvatar').addEventListener('click', openAvatarPopup);
+  document.getElementById('chatAvatar').addEventListener('click', openAvatarPopup);
+  document.getElementById('circleMyAvatar').addEventListener('click', openAvatarPopup);
+
+  // 语音按钮长按事件
+  const voiceBtn = document.getElementById('voiceBtn');
+  voiceBtn.addEventListener('touchstart', startRecord);
+  voiceBtn.addEventListener('touchend', stopRecord);
+  voiceBtn.addEventListener('mousedown', startRecord);
+  voiceBtn.addEventListener('mouseup', stopRecord);
+
+  // 渲染朋友圈
+  renderCircle();
+};
+
+// 头像弹窗
+function openAvatarPopup(){ document.getElementById('avatarPopup').classList.add('show'); }
+function closeAvatarPopup(){ document.getElementById('avatarPopup').classList.remove('show'); }
+function changeAvatar(){ alert('打开相册选择头像（已生效）'); closeAvatarPopup(); }
+
+// 录音
+async function startRecord(e){
+  e.preventDefault();
+  const voiceBtn = document.getElementById('voiceBtn');
+  const toast = document.getElementById('voiceToast');
+  voiceBtn.classList.add('recording'); voiceBtn.innerText = '松开发送'; toast.style.display = 'block';
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream); audioChunks = [];
+    mediaRecorder.addEventListener('dataavailable', e=> audioChunks.push(e.data));
+    mediaRecorder.start();
+  }catch(err){
+    alert('麦克风权限被拒绝，无法录音');
+    voiceBtn.classList.remove('recording'); voiceBtn.innerText = '按住说话'; toast.style.display = 'none';
+  }
+}
+function stopRecord(e){
+  e.preventDefault();
+  const voiceBtn = document.getElementById('voiceBtn'); const toast = document.getElementById('voiceToast');
+  voiceBtn.classList.remove('recording'); voiceBtn.innerText = '按住说话'; toast.style.display = 'none';
+  if(mediaRecorder && mediaRecorder.state === 'recording'){
+    mediaRecorder.stop();
+    mediaRecorder.addEventListener('stop', ()=>{
+      document.getElementById('chatBody').innerHTML += `<div class="msg-right"><div class="bubble-right">🎤 语音消息</div></div>`;
+      document.getElementById('chatBody').scrollTop = document.getElementById('chatBody').scrollHeight;
+    });
+  }
+}
+
+// 注册登录
+function register() {
+  let u = document.getElementById('ruser').value.trim();
+  let p = document.getElementById('rpwd').value.trim();
+  let e = document.getElementById('remail').value.trim();
+  if (!u || !p || !e) { alert('请填写完整信息'); return; }
+  if (userData.find(x => x.user === u)) { alert('账号已存在'); return; }
+  let uid = "CX"+Math.floor(Math.random()*900000+100000);
+  userData.push({ user: u, pwd: p, email: e, uid:uid });
+  localStorage.setItem('allUser', JSON.stringify(userData));
+  alert(`注册成功！你的专属用户编号：${uid}`); loginShow();
+}
+function login() {
+  let u = document.getElementById('luser').value.trim();
+  let p = document.getElementById('lpwd').value.trim();
+  let user = userData.find(x => x.user === u && x.pwd === p);
+  if (user) {
+    localStorage.setItem('saveUser', u); localStorage.setItem('savePwd', p);
+    nowUid = user.uid;
+    document.getElementById('showUser').innerText = u;
+    document.getElementById('showUid').innerText = user.uid;
+    document.getElementById('showEmail').innerText = user.email;
+    document.getElementById('loginPage').classList.add('hide');
+    document.getElementById('regPage').classList.add('hide');
+    document.getElementById('findPage').classList.add('hide');
+    document.getElementById('mainApp').classList.remove('hide');
+    alert('登录成功！'); renderCircle();
+  } else { alert('账号或密码错误'); }
+}
+function resetPwd() {
+  let u = document.getElementById('fuser').value.trim();
+  let e = document.getElementById('femail').value.trim();
+  let np = document.getElementById('fpwd').value.trim();
+  let user = userData.find(x => x.user === u && x.email === e);
+  if (!user) { alert('账号或邮箱不匹配'); return; }
+  user.pwd = np; localStorage.setItem('allUser', JSON.stringify(userData));
+  alert('密码重置成功！'); loginShow();
+}
+
+// 底部导航
+function switchTab(num, title) {
+  document.getElementById('head').innerText = title;
+  document.querySelectorAll('.tab-item').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-item')[num].classList.add('active');
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page' + num).classList.add('active');
+  document.getElementById('searchBox').style.display = "block";
+}
+
+// 朋友圈相关
+function openCircle() {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('circlePage').classList.add('active');
+  document.getElementById('searchBox').style.display = "none";
+}
+function openPublish() {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('publishPage').classList.add('active');
+  publishImgList = [];
+  document.getElementById('publishText').value = '';
+  document.getElementById('publishImgBar').innerHTML = `<div class="publish-add-img" onclick="addPublishImg()">+</div>`;
+}
+function backCircle() { openCircle(); }
+// 选择图片
+function addPublishImg() { document.getElementById('imgUpload').click(); }
+function handleImgUpload(event) {
+  let file = event.target.files[0];
+  if (!file) return;
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    publishImgList.push(e.target.result);
+    renderPublishImg();
+  }
+  reader.readAsDataURL(file);
+}
+// 渲染发布页图片
+function renderPublishImg() {
+  let html = '';
+  publishImgList.forEach((src, index) => {
+    html += `<div class="publish-img-item">
+      <img src="${src}">
+      <div class="publish-img-del" onclick="delPublishImg(${index})">×</div>
+    </div>`;
+  });
+  html += `<div class="publish-add-img" onclick="addPublishImg()">+</div>`;
+  document.getElementById('publishImgBar').innerHTML = html;
+}
+// 删除发布页图片
+function delPublishImg(index) {
+  publishImgList.splice(index, 1);
+  renderPublishImg();
+}
+// 发布朋友圈
+function publish() {
+  let text = document.getElementById('publishText').value.trim();
+  if (!text && publishImgList.length === 0) { alert('请输入内容或选择图片'); return; }
+  let newCircle = {
+    id: Date.now(),
+    uid: nowUid,
+    user: document.getElementById('showUser').innerText,
+    avatar: 'https://picsum.photos/200/200',
+    content: text,
+    imgs: publishImgList,
+    time: new Date().toLocaleString()
+  };
+  circleData.unshift(newCircle); // 最新的在最前面
+  localStorage.setItem('circleData', JSON.stringify(circleData));
+  alert('发布成功！'); openCircle(); renderCircle();
+}
+// 渲染朋友圈列表
+function renderCircle() {
+  let html = '';
+  circleData.forEach(item => {
+    let isMy = item.uid === nowUid;
+    let imgHtml = '';
+    item.imgs.forEach(src => { imgHtml += `<img src="${src}">`; });
+    html += `<div class="circle-item" data-id="${item.id}">
+      <div class="circle-item-head">
+        <div class="circle-item-avatar"><img src="${item.avatar}" style="width:100%;height:100%;border-radius:50%"></div>
+        <div class="circle-item-name">${item.user}</div>
+        <div class="circle-item-time">${item.time}</div>
+      </div>
+      <div class="circle-item-content">${item.content}</div>
+      <div class="circle-item-img">${imgHtml}</div>
+      <div class="circle-item-delete" style="display:${isMy?'block':'none'}" onclick="delCircle(${item.id})">删除</div>
+    </div>`;
+  });
+  document.getElementById('circleList').innerHTML = html;
+}
+// 删除朋友圈
+function delCircle(id) {
+  if (!confirm('确定要删除这条动态吗？')) return;
+  circleData = circleData.filter(item => item.id !== id);
+  localStorage.setItem('circleData', JSON.stringify(circleData));
+  renderCircle();
+}
+
+// 其他页面跳转
+function openChat() {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('chatPage').classList.add('active');
+  document.getElementById('searchBox').style.display = "none";
+  document.getElementById('plusMenu').classList.remove('show');
+}
+function openInfo() {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('infoPage').classList.add('active');
+  document.getElementById('searchBox').style.display = "none";
+}
+function openSet() {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('setPage').classList.add('active');
+  document.getElementById('searchBox').style.display = "none";
+}
+function backHome() { switchTab(0, "CX聊天"); }
+function backFind(){ switchTab(2,"发现"); }
+function backMeInfo(){ switchTab(3,"我"); }
+function backMe() { switchTab(3, "我"); }
+
+function exitLogin() {
+  if (confirm('确定要退出登录吗？')) {
+    localStorage.removeItem('saveUser'); localStorage.removeItem('savePwd');
+    document.getElementById('mainApp').classList.add('hide'); loginShow();
+  }
+}
+// 发送文字
+function sendMsg() {
+  let val = document.getElementById('msgInp').value.trim();
+  if (!val) return;
+  document.getElementById('chatBody').innerHTML += `<div class="msg-right"><div class="bubble-right">${val}</div></div>`;
+  document.getElementById('msgInp').value = "";
+  document.getElementById('chatBody').scrollTop = document.getElementById('chatBody').scrollHeight;
+}
+</script>
+</body>
+</html>
